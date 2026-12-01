@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/*
+  Global styles for AdLeads CRM
+  Clean neutral stone palette with accessible focus rings.
+*/
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #fafaf9; /* stone-50 */
+  color: #1c1917; /* stone-900 */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Keep form inputs at least 16px on mobile so iOS does not zoom on focus */
+input,
+select,
+textarea {
+  font-size: max(1rem, 0.875rem);
+}
+
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,52 @@
+import { redirect } from 'next/navigation';
+import { createClient } from './server';
+import type { Workspace, WorkspaceRole } from '@/types/database';
+
+export interface WorkspaceContext {
+  userId: string;
+  userEmail: string;
+  workspace: Workspace;
+  role: WorkspaceRole;
+}
+
+// Loads the logged-in user and their active workspace on the server.
+// If the user is not logged in, this automatically redirects to /login.
+export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  // Look up which workspace this user belongs to.
+  // Thanks to RLS, a user can only read rows for their own workspaces.
+  const { data: membership, error } = await supabase
+    .from('workspace_members')
+    .select('role, workspace:workspaces(id, name, created_at)')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !membership || !membership.workspace) {
+    throw new Error(
+      'No workspace found for your account. Make sure you ran supabase/migrations/001_initial_schema.sql in Supabase.'
+    );
+  }
+
+  // Supabase returns joined single relations either as an object or 1-item array depending on schema inference
+  const workspace = Array.isArray(membership.workspace)
+    ? membership.workspace[0]
+    : membership.workspace;
+
+  return {
+    userId: user.id,
+    userEmail: user.email ?? '',
+    workspace,
+    role: membership.role as WorkspaceRole,
+  };
+}
