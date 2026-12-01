@@ -10,10 +10,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { sanitizeCountryCode } from '@/lib/whatsapp';
+import { MetaIntegrationsSection } from './MetaIntegrationsSection';
 import {
   STAGE_COLORS,
   type CustomField,
   type CustomFieldType,
+  type MetaConnectionPublic,
   type Stage,
   type Workspace,
   type WorkspaceRole,
@@ -24,6 +27,10 @@ interface SettingsClientProps {
   role: WorkspaceRole;
   initialStages: Stage[];
   initialCustomFields: CustomField[];
+  initialMetaConnections: MetaConnectionPublic[];
+  metaConfigured: boolean;
+  metaSelectPages: boolean;
+  initialMetaError: string | null;
 }
 
 export function SettingsClient({
@@ -31,11 +38,18 @@ export function SettingsClient({
   role,
   initialStages,
   initialCustomFields,
+  initialMetaConnections,
+  metaConfigured,
+  metaSelectPages,
+  initialMetaError,
 }: SettingsClientProps) {
   const router = useRouter();
 
-  // Workspace name state
+  // Workspace name & WhatsApp default country code state
   const [workspaceName, setWorkspaceName] = useState(workspace.name);
+  const [defaultCountryCode, setDefaultCountryCode] = useState(
+    workspace.default_country_code ?? '91'
+  );
   const [savingWorkspace, setSavingWorkspace] = useState(false);
 
   // Pipeline stages state
@@ -64,6 +78,8 @@ export function SettingsClient({
     e.preventDefault();
     if (!workspaceName.trim()) return;
 
+    const cleanCountryCode = sanitizeCountryCode(defaultCountryCode);
+
     setSavingWorkspace(true);
     setError(null);
     setStatusMessage(null);
@@ -71,7 +87,10 @@ export function SettingsClient({
     const supabase = createClient();
     const { error: updateError } = await supabase
       .from('workspaces')
-      .update({ name: workspaceName.trim() })
+      .update({
+        name: workspaceName.trim(),
+        default_country_code: cleanCountryCode,
+      })
       .eq('id', workspace.id);
 
     setSavingWorkspace(false);
@@ -81,7 +100,8 @@ export function SettingsClient({
       return;
     }
 
-    showStatus('Workspace name updated.');
+    setDefaultCountryCode(cleanCountryCode);
+    showStatus('Workspace settings updated.');
     router.refresh();
   }
 
@@ -297,7 +317,7 @@ export function SettingsClient({
         </div>
       )}
 
-      {/* 1. Workspace Name */}
+      {/* 1. Workspace Name & WhatsApp Default Country Code */}
       <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs">
         <h2 className="text-base font-semibold text-stone-900">
           Business Workspace
@@ -308,9 +328,9 @@ export function SettingsClient({
 
         <form
           onSubmit={handleSaveWorkspaceName}
-          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end"
         >
-          <div className="flex-1">
+          <div className="sm:col-span-6">
             <label
               htmlFor="workspace-name"
               className="block text-sm font-medium text-stone-700 mb-1.5"
@@ -327,17 +347,58 @@ export function SettingsClient({
               className="w-full min-h-10 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 disabled:bg-stone-100 disabled:text-stone-500 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/10"
             />
           </div>
-          {role === 'owner' && (
-            <button
-              type="submit"
-              disabled={savingWorkspace}
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
+
+          <div className="sm:col-span-3">
+            <label
+              htmlFor="default-country-code"
+              className="block text-sm font-medium text-stone-700 mb-1.5"
             >
-              {savingWorkspace ? 'Saving...' : 'Save Name'}
-            </button>
+              WhatsApp Code
+            </label>
+            <div className="relative">
+              <span
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-500"
+                aria-hidden="true"
+              >
+                +
+              </span>
+              <input
+                id="default-country-code"
+                type="text"
+                inputMode="numeric"
+                required
+                disabled={role !== 'owner'}
+                value={defaultCountryCode}
+                onChange={(e) =>
+                  setDefaultCountryCode(e.target.value.replace(/\D/g, ''))
+                }
+                placeholder="91"
+                className="w-full min-h-10 rounded-lg border border-stone-300 bg-white pl-7 pr-3 py-2 text-stone-900 disabled:bg-stone-100 disabled:text-stone-500 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/10"
+              />
+            </div>
+          </div>
+
+          {role === 'owner' && (
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                disabled={savingWorkspace}
+                className="w-full inline-flex min-h-10 items-center justify-center rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
+              >
+                {savingWorkspace ? 'Saving...' : 'Save'}
+              </button>
+            </div>
           )}
         </form>
       </section>
+
+      {/* 2. Meta Lead Ads Integration */}
+      <MetaIntegrationsSection
+        initialConnections={initialMetaConnections}
+        metaConfigured={metaConfigured}
+        selectPagesMode={metaSelectPages}
+        initialMetaError={initialMetaError}
+      />
 
       {/* 2. Pipeline Stages */}
       <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">

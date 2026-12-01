@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, MessageCircle, Trash2 } from 'lucide-react';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { createClient } from '@/lib/supabase/client';
 import {
   LEAD_SOURCES,
@@ -20,6 +21,7 @@ interface LeadDetailClientProps {
   stages: Stage[];
   customFields: CustomField[];
   customValues: LeadCustomValue[];
+  defaultCountryCode: string;
 }
 
 export function LeadDetailClient({
@@ -27,6 +29,7 @@ export function LeadDetailClient({
   stages,
   customFields,
   customValues,
+  defaultCountryCode,
 }: LeadDetailClientProps) {
   const router = useRouter();
 
@@ -155,6 +158,8 @@ export function LeadDetailClient({
     minute: '2-digit',
   });
 
+  const whatsappUrl = buildWhatsAppUrl(phone, defaultCountryCode);
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header & Back link */}
@@ -176,8 +181,20 @@ export function LeadDetailClient({
           <p className="mt-1 text-xs text-stone-500">Added {createdDate}</p>
         </div>
 
-        {/* Delete Lead with inline confirmation */}
-        <div>
+        {/* WhatsApp & Delete Lead Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Message on WhatsApp
+            </a>
+          )}
+
           {!confirmDelete ? (
             <button
               type="button"

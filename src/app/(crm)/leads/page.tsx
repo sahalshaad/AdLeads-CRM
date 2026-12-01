@@ -24,5 +24,11 @@ export default async function LeadsPage() {
   const leads = (leadsResult.data ?? []) as Lead[];
   const stages = (stagesResult.data ?? []) as Stage[];
 
-  return <LeadsTableClient leads={leads} stages={stages} />;
+  return (
+    <LeadsTableClient
+      leads={leads}
+      stages={stages}
+      defaultCountryCode={workspace.default_country_code}
+    />
+  );
 }

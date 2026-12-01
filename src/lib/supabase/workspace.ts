@@ -26,7 +26,7 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   // Thanks to RLS, a user can only read rows for their own workspaces.
   const { data: membership, error } = await supabase
     .from('workspace_members')
-    .select('role, workspace:workspaces(id, name, created_at)')
+    .select('role, workspace:workspaces(*)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: true })
     .limit(1)
@@ -41,9 +41,14 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   }
 
   // Supabase returns joined single relations either as an object or 1-item array depending on schema inference
-  const workspace = Array.isArray(membership.workspace)
+  const rawWorkspace = Array.isArray(membership.workspace)
     ? membership.workspace[0]
     : membership.workspace;
+
+  const workspace: Workspace = {
+    ...rawWorkspace,
+    default_country_code: rawWorkspace.default_country_code ?? '91',
+  };
 
   return {
     userId: user.id,

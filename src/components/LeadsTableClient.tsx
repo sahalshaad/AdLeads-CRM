@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Users, X } from 'lucide-react';
+import { MessageCircle, Plus, Search, Users, X } from 'lucide-react';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { LEAD_SOURCES, type Lead, type Stage } from '@/types/database';
 import { SourceBadge } from './SourceBadge';
 import { StagePill } from './StagePill';
@@ -10,10 +11,15 @@ import { StagePill } from './StagePill';
 interface LeadsTableClientProps {
   leads: Lead[];
   stages: Stage[];
+  defaultCountryCode: string;
 }
 
 // Interactive table & filter bar for the Leads page.
-export function LeadsTableClient({ leads, stages }: LeadsTableClientProps) {
+export function LeadsTableClient({
+  leads,
+  stages,
+  defaultCountryCode,
+}: LeadsTableClientProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [stageFilter, setStageFilter] = useState<string>('all');
@@ -251,6 +257,9 @@ export function LeadsTableClient({ leads, stages }: LeadsTableClientProps) {
                   <th scope="col" className="px-4 py-3">
                     Date
                   </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    WhatsApp
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-200 bg-white">
@@ -258,6 +267,10 @@ export function LeadsTableClient({ leads, stages }: LeadsTableClientProps) {
                   const stage = lead.stage_id
                     ? stageMap.get(lead.stage_id)
                     : null;
+                  const whatsappUrl = buildWhatsAppUrl(
+                    lead.phone,
+                    defaultCountryCode
+                  );
                   return (
                     <tr
                       key={lead.id}
@@ -288,6 +301,24 @@ export function LeadsTableClient({ leads, stages }: LeadsTableClientProps) {
                       <td className="px-4 py-3.5 text-stone-500 whitespace-nowrap">
                         {formatDate(lead.created_at)}
                       </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        {whatsappUrl ? (
+                          <a
+                            href={whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
+                          >
+                            <MessageCircle
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            Message on WhatsApp
+                          </a>
+                        ) : (
+                          <span className="text-xs text-stone-400">—</span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -299,30 +330,52 @@ export function LeadsTableClient({ leads, stages }: LeadsTableClientProps) {
           <div className="space-y-3 md:hidden">
             {filteredLeads.map((lead) => {
               const stage = lead.stage_id ? stageMap.get(lead.stage_id) : null;
+              const whatsappUrl = buildWhatsAppUrl(
+                lead.phone,
+                defaultCountryCode
+              );
               return (
-                <Link
+                <div
                   key={lead.id}
-                  href={`/leads/${lead.id}`}
-                  className="block rounded-xl border border-stone-200 bg-white p-4 shadow-xs hover:border-stone-300 transition-colors"
+                  className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium text-stone-900 truncate">
+                      <Link
+                        href={`/leads/${lead.id}`}
+                        className="font-medium text-stone-900 hover:underline underline-offset-4 block truncate"
+                      >
                         {lead.name}
-                      </p>
+                      </Link>
                       <p className="text-sm text-stone-600 mt-0.5">
                         {lead.phone || 'No phone'}
                       </p>
                     </div>
                     <SourceBadge source={lead.source} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3">
-                    <StagePill stage={stage} />
-                    <span className="text-xs text-stone-500">
-                      {formatDate(lead.created_at)}
-                    </span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                    <div className="flex items-center gap-2">
+                      <StagePill stage={stage} />
+                      <span className="text-xs text-stone-500">
+                        {formatDate(lead.created_at)}
+                      </span>
+                    </div>
+                    {whatsappUrl && (
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <MessageCircle
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        WhatsApp
+                      </a>
+                    )}
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>

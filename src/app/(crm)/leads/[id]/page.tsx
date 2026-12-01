@@ -47,6 +47,7 @@ export default async function LeadDetailPage({ params }: LeadDetailPageProps) {
       stages={(stagesResult.data ?? []) as Stage[]}
       customFields={(fieldsResult.data ?? []) as CustomField[]}
       customValues={(valuesResult.data ?? []) as LeadCustomValue[]}
+      defaultCountryCode={workspace.default_country_code}
     />
   );
 }

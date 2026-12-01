@@ -18,6 +18,7 @@ export type WorkspaceRole = 'owner' | 'member';
 export interface Workspace {
   id: string;
   name: string;
+  default_country_code: string;
   created_at: string;
 }
 
@@ -49,6 +50,20 @@ export interface Lead {
   ad_name: string | null;
   stage_id: string | null;
   notes: string | null;
+  meta_leadgen_id: string | null;
+  meta_form_id: string | null;
+  meta_page_id: string | null;
+  created_at: string;
+}
+
+// Safe public representation of a connected Facebook Page (never includes the token!)
+export interface MetaConnectionPublic {
+  id: string;
+  workspace_id: string;
+  page_id: string;
+  page_name: string;
+  status: 'connected' | 'disconnected' | 'error';
+  last_lead_at: string | null;
   created_at: string;
 }
 

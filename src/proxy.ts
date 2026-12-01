@@ -5,11 +5,14 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 // Guest-only auth pages (logged-in users are redirected to /leads)
 const GUEST_ONLY_ROUTES = ['/login', '/signup', '/forgot-password'];
 
-// Routes accessible regardless of auth state (e.g. email callbacks & password reset)
+// Routes accessible regardless of auth state (callbacks, password reset, Meta webhook, legal pages)
 const ALWAYS_ALLOWED_ROUTES = [
   '/auth/callback',
   '/reset-password',
   '/workspace-setup',
+  '/privacy',
+  '/data-deletion',
+  '/api/meta/webhook',
 ];
 
 export async function proxy(request: NextRequest) {

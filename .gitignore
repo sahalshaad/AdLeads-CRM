@@ -24,6 +24,9 @@ yarn-error.log*
 .env*.local
 .env
 
+# Next.js generated agent docs
+AGENTS.md
+
 # Vercel
 .vercel
 
