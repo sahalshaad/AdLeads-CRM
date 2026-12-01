@@ -2,8 +2,15 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 
-// Public routes that do not require authentication
-const PUBLIC_ROUTES = ['/login', '/signup'];
+// Guest-only auth pages (logged-in users are redirected to /leads)
+const GUEST_ONLY_ROUTES = ['/login', '/signup', '/forgot-password'];
+
+// Routes accessible regardless of auth state (e.g. email callbacks & password reset)
+const ALWAYS_ALLOWED_ROUTES = [
+  '/auth/callback',
+  '/reset-password',
+  '/workspace-setup',
+];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -40,24 +47,35 @@ export async function proxy(request: NextRequest) {
     }
   );
 
+  // If Supabase redirects back to "/" with ?code=... (fallback when Redirect URL isn't configured),
+  // forward to /auth/callback so the session exchange still works.
+  if (pathname === '/' && request.nextUrl.searchParams.has('code')) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = '/auth/callback';
+    return NextResponse.redirect(callbackUrl);
+  }
+
   // Refresh the auth session cookie if needed
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublicRoute = PUBLIC_ROUTES.some((route) =>
+  const isGuestOnlyRoute = GUEST_ONLY_ROUTES.some((route) =>
+    pathname.startsWith(route)
+  );
+  const isAlwaysAllowed = ALWAYS_ALLOWED_ROUTES.some((route) =>
     pathname.startsWith(route)
   );
 
   // Not logged in and trying to open a CRM page -> send to /login
-  if (!user && !isPublicRoute) {
+  if (!user && !isGuestOnlyRoute && !isAlwaysAllowed) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     return NextResponse.redirect(loginUrl);
   }
 
-  // Already logged in and visiting /login or /signup -> send to /leads
-  if (user && isPublicRoute) {
+  // Already logged in and visiting /login, /signup, or /forgot-password -> send to /leads
+  if (user && isGuestOnlyRoute) {
     const leadsUrl = request.nextUrl.clone();
     leadsUrl.pathname = '/leads';
     return NextResponse.redirect(leadsUrl);

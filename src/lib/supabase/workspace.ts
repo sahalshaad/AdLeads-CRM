@@ -32,10 +32,12 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
     .limit(1)
     .maybeSingle();
 
-  if (error || !membership || !membership.workspace) {
-    throw new Error(
-      'No workspace found for your account. Make sure you ran supabase/migrations/001_initial_schema.sql in Supabase.'
-    );
+  if (error) {
+    redirect('/workspace-setup?reason=missing_tables');
+  }
+
+  if (!membership || !membership.workspace) {
+    redirect('/workspace-setup?reason=no_workspace');
   }
 
   // Supabase returns joined single relations either as an object or 1-item array depending on schema inference
