@@ -1,13 +1,25 @@
-import { redirect } from 'next/navigation';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+import type { Metadata } from 'next';
+import { LandingPage } from '@/components/landing/LandingPage';
+import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from '@/lib/brand';
 
-// Home route: sends users straight to /leads (middleware/proxy redirects to /login if signed out).
-// If Supabase environment variables are not set up yet, shows a helpful setup guide instead.
+export const metadata: Metadata = {
+  title: `${APP_NAME} — ${APP_TAGLINE}`,
+  description: APP_DESCRIPTION,
+  openGraph: {
+    title: `${APP_NAME} — ${APP_TAGLINE}`,
+    description: APP_DESCRIPTION,
+    type: 'website',
+    siteName: APP_NAME,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${APP_NAME} — ${APP_TAGLINE}`,
+    description: APP_DESCRIPTION,
+  },
+};
+
+// Public home route: renders the marketing landing page for visitors.
+// Logged-in users visiting "/" are redirected to "/leads" by src/proxy.ts.
 export default function HomePage() {
-  if (!isSupabaseConfigured()) {
-    return <SetupRequiredBanner />;
-  }
-
-  redirect('/leads');
+  return <LandingPage />;
 }

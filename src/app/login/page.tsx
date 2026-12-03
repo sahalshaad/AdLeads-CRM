@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Layers } from 'lucide-react';
+import { APP_NAME } from '@/lib/brand';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -53,7 +54,7 @@ export default function LoginPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-stone-900 leading-none">
-              AdLeads CRM
+              {APP_NAME}
             </p>
             <p className="text-xs text-stone-500 mt-1">
               Multi-workspace lead manager

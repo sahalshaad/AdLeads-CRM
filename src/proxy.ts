@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 // Guest-only auth pages (logged-in users are redirected to /leads)
 const GUEST_ONLY_ROUTES = ['/login', '/signup', '/forgot-password'];
 
-// Routes accessible regardless of auth state (callbacks, password reset, Meta webhook, legal pages)
+// Routes accessible regardless of auth state (callbacks, password reset, Meta webhook, waitlist API, legal pages)
 const ALWAYS_ALLOWED_ROUTES = [
   '/auth/callback',
   '/reset-password',
@@ -13,6 +13,7 @@ const ALWAYS_ALLOWED_ROUTES = [
   '/privacy',
   '/data-deletion',
   '/api/meta/webhook',
+  '/api/waitlist',
 ];
 
 export async function proxy(request: NextRequest) {
@@ -63,6 +64,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const isLandingPage = pathname === '/';
   const isGuestOnlyRoute = GUEST_ONLY_ROUTES.some((route) =>
     pathname.startsWith(route)
   );
@@ -71,14 +73,15 @@ export async function proxy(request: NextRequest) {
   );
 
   // Not logged in and trying to open a CRM page -> send to /login
-  if (!user && !isGuestOnlyRoute && !isAlwaysAllowed) {
+  // (The landing page "/" stays public for visitors.)
+  if (!user && !isLandingPage && !isGuestOnlyRoute && !isAlwaysAllowed) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     return NextResponse.redirect(loginUrl);
   }
 
-  // Already logged in and visiting /login, /signup, or /forgot-password -> send to /leads
-  if (user && isGuestOnlyRoute) {
+  // Already logged in and visiting "/", /login, /signup, or /forgot-password -> send to /leads
+  if (user && (isLandingPage || isGuestOnlyRoute)) {
     const leadsUrl = request.nextUrl.clone();
     leadsUrl.pathname = '/leads';
     return NextResponse.redirect(leadsUrl);

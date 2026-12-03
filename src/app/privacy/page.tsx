@@ -1,24 +1,25 @@
 import Link from 'next/link';
 import { Layers } from 'lucide-react';
+import { APP_NAME } from '@/lib/brand';
 
 export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-stone-50 py-12 px-4 sm:px-6">
       <article className="max-w-2xl mx-auto rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-stone-200 pb-4">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-900 text-white">
               <Layers className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="text-sm font-semibold text-stone-900">
-              AdLeads CRM
+              {APP_NAME}
             </span>
-          </div>
+          </Link>
           <Link
-            href="/login"
+            href="/"
             className="text-xs font-medium text-stone-600 hover:text-stone-900 underline underline-offset-4"
           >
-            Back to CRM
+            Back to home
           </Link>
         </div>
 

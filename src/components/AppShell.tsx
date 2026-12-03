@@ -13,6 +13,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { APP_NAME } from '@/lib/brand';
 import { createClient } from '@/lib/supabase/client';
 
 interface AppShellProps {
@@ -185,7 +186,7 @@ export function AppShell({
           <div className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
               <span className="text-sm font-semibold text-stone-900">
-                AdLeads CRM
+                {APP_NAME}
               </span>
               <button
                 type="button"
