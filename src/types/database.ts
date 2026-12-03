@@ -15,10 +15,13 @@ export type CustomFieldType = 'text' | 'number' | 'date';
 
 export type WorkspaceRole = 'owner' | 'member';
 
+export type WorkspaceStatus = 'active' | 'suspended';
+
 export interface Workspace {
   id: string;
   name: string;
   default_country_code: string;
+  status: WorkspaceStatus;
   created_at: string;
 }
 

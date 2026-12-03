@@ -5,11 +5,12 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 // Guest-only auth pages (logged-in users are redirected to /leads)
 const GUEST_ONLY_ROUTES = ['/login', '/signup', '/forgot-password'];
 
-// Routes accessible regardless of auth state (callbacks, password reset, Meta webhook, waitlist API, legal pages)
+// Routes accessible regardless of auth state (callbacks, password reset, Meta webhook, waitlist API, legal pages, suspended screen)
 const ALWAYS_ALLOWED_ROUTES = [
   '/auth/callback',
   '/reset-password',
   '/workspace-setup',
+  '/suspended',
   '/privacy',
   '/data-deletion',
   '/api/meta/webhook',
@@ -65,6 +66,11 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isLandingPage = pathname === '/';
+  const isAdminRoute =
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    pathname === '/api/admin' ||
+    pathname.startsWith('/api/admin/');
   const isGuestOnlyRoute = GUEST_ONLY_ROUTES.some((route) =>
     pathname.startsWith(route)
   );
@@ -73,8 +79,14 @@ export async function proxy(request: NextRequest) {
   );
 
   // Not logged in and trying to open a CRM page -> send to /login
-  // (The landing page "/" stays public for visitors.)
-  if (!user && !isLandingPage && !isGuestOnlyRoute && !isAlwaysAllowed) {
+  // (The landing page "/" stays public, and "/admin" handles its own 404 guard on the server.)
+  if (
+    !user &&
+    !isLandingPage &&
+    !isAdminRoute &&
+    !isGuestOnlyRoute &&
+    !isAlwaysAllowed
+  ) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     return NextResponse.redirect(loginUrl);

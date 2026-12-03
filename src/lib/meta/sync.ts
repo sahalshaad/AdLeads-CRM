@@ -28,6 +28,17 @@ export async function saveMetaLeadToWorkspace(params: {
   const { workspaceId, pageId, connectionId, metaLead, fallbackFormId } = params;
   const admin = createAdminClient();
 
+  // 0) Do not import leads if the workspace is suspended
+  const { data: workspaceRow } = await admin
+    .from('workspaces')
+    .select('status')
+    .eq('id', workspaceId)
+    .maybeSingle();
+
+  if (workspaceRow?.status === 'suspended') {
+    throw new Error('Workspace is suspended; lead import skipped.');
+  }
+
   // 1) Check if this Meta leadgen_id was already imported (deduplication)
   const { data: existing } = await admin
     .from('leads')

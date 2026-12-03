@@ -48,7 +48,13 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   const workspace: Workspace = {
     ...rawWorkspace,
     default_country_code: rawWorkspace.default_country_code ?? '91',
+    status: rawWorkspace.status ?? 'active',
   };
+
+  // Block suspended workspaces on the server before rendering any CRM page
+  if (workspace.status === 'suspended') {
+    redirect('/suspended');
+  }
 
   return {
     userId: user.id,
