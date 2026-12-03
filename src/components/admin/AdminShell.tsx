@@ -20,6 +20,7 @@ import { createClient } from '@/lib/supabase/client';
 
 interface AdminShellProps {
   adminEmail: string;
+  hasWorkspace?: boolean;
   children: React.ReactNode;
 }
 
@@ -47,7 +48,11 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 // Clean owner-only dashboard shell with sidebar navigation and mobile drawer.
-export function AdminShell({ adminEmail, children }: AdminShellProps) {
+export function AdminShell({
+  adminEmail,
+  hasWorkspace = true,
+  children,
+}: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -124,17 +129,19 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
           })}
         </nav>
 
-        {/* Link back to the normal CRM app */}
-        <div className="mt-6 border-t border-stone-200 pt-4">
-          <Link
-            href="/leads"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Back to CRM app
-          </Link>
-        </div>
+        {/* Link back to the normal CRM app (only shown if admin also has a workspace) */}
+        {hasWorkspace && (
+          <div className="mt-6 border-t border-stone-200 pt-4">
+            <Link
+              href="/leads"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Back to CRM app
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Signed-in Admin Footer */}
@@ -174,13 +181,15 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
           </span>
         </div>
 
-        <Link
-          href="/leads"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          CRM
-        </Link>
+        {hasWorkspace && (
+          <Link
+            href="/leads"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            CRM
+          </Link>
+        )}
       </header>
 
       {/* Mobile Drawer */}

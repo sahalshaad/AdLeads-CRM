@@ -12,5 +12,17 @@ export default async function AdminLayout({
   // Non-admins and signed-out users immediately receive a 404 page here.
   const admin = await requirePlatformAdmin();
 
-  return <AdminShell adminEmail={admin.userEmail}>{children}</AdminShell>;
+  // Check if this admin also belongs to a CRM workspace (hide "Back to CRM app" if not)
+  const { data: membership } = await admin.adminClient
+    .from('workspace_members')
+    .select('id')
+    .eq('user_id', admin.userId)
+    .limit(1)
+    .maybeSingle();
+
+  return (
+    <AdminShell adminEmail={admin.userEmail} hasWorkspace={Boolean(membership)}>
+      {children}
+    </AdminShell>
+  );
 }

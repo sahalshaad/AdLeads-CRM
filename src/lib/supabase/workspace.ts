@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { getPlatformAdmin } from './admin-auth';
 import { createClient } from './server';
 import type { Workspace, WorkspaceRole } from '@/types/database';
 
@@ -37,6 +38,11 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   }
 
   if (!membership || !membership.workspace) {
+    // Pure platform admins without a customer workspace should land on /admin
+    const platformAdmin = await getPlatformAdmin();
+    if (platformAdmin) {
+      redirect('/admin');
+    }
     redirect('/workspace-setup?reason=no_workspace');
   }
 

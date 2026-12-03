@@ -20,17 +20,26 @@ export default async function AdminOverviewPage() {
   const sevenDaysAgoIso = sevenDaysAgo.toISOString();
 
   // Fetch overview data in parallel on the server
-  const [workspacesResult, leadsResult, waitlistResult, allUsers] =
-    await Promise.all([
-      adminClient.from('workspaces').select('id, status, created_at'),
-      adminClient.from('leads').select('id, source, created_at'),
-      adminClient.from('waitlist').select('id, created_at'),
-      listAllAuthUsers(adminClient),
-    ]);
+  const [
+    workspacesResult,
+    leadsResult,
+    waitlistResult,
+    platformAdminsResult,
+    allUsers,
+  ] = await Promise.all([
+    adminClient.from('workspaces').select('id, status, created_at'),
+    adminClient.from('leads').select('id, source, created_at'),
+    adminClient.from('waitlist').select('id, created_at'),
+    adminClient.from('platform_admins').select('user_id'),
+    listAllAuthUsers(adminClient),
+  ]);
 
   const workspaces = workspacesResult.data ?? [];
   const leads = leadsResult.data ?? [];
   const waitlist = waitlistResult.data ?? [];
+  const platformAdminIds = new Set(
+    (platformAdminsResult.data ?? []).map((row) => row.user_id)
+  );
 
   const totalWorkspaces = workspaces.length;
   const activeWorkspaces = workspaces.filter(
@@ -38,7 +47,9 @@ export default async function AdminOverviewPage() {
   ).length;
   const suspendedWorkspaces = totalWorkspaces - activeWorkspaces;
 
-  const totalUsers = allUsers.length;
+  const totalUsers = allUsers.filter(
+    (u) => !platformAdminIds.has(u.id)
+  ).length;
   const totalLeads = leads.length;
   const recentLeadsCount = leads.filter(
     (lead) => lead.created_at >= sevenDaysAgoIso
@@ -122,7 +133,7 @@ export default async function AdminOverviewPage() {
           <p className="mt-2 text-2xl font-semibold text-stone-900">
             {totalUsers}
           </p>
-          <p className="mt-1 text-xs text-stone-500">Registered accounts</p>
+          <p className="mt-1 text-xs text-stone-500">Customer accounts</p>
         </div>
 
         <div className="rounded-xl border border-stone-200 bg-white p-5">

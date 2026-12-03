@@ -2,6 +2,7 @@ import { readFile } from 'fs/promises';
 import path from 'path';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { getPlatformAdmin } from '@/lib/supabase/admin-auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
 import { WorkspaceSetupClient } from '@/components/WorkspaceSetupClient';
@@ -37,6 +38,12 @@ export default async function WorkspaceSetupPage({
 
   if (!error && membership) {
     redirect('/leads');
+  }
+
+  // Pure platform admins without a customer workspace go straight to /admin
+  const platformAdmin = await getPlatformAdmin();
+  if (platformAdmin) {
+    redirect('/admin');
   }
 
   // Read the SQL migration file so the user can copy it with one click
